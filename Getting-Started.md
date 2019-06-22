@@ -2,102 +2,102 @@
 
 ### 1 . Include Dependency
     
-    > Spring Cloud Gateway [Greenwich.SR1]
-    
-    ```xml
+> Spring Cloud Gateway [Greenwich.SR1]
+
+```xml
+<dependencies>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webflux</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-starter-gateway</artifactId>
+    </dependency>
+    <!--If you need to use grey route,you should add next dependency ,but grey route only can be used with eureka discover-->
+    <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+    </dependency>
+</dependencies>
+
+<dependencyManagement>
     <dependencies>
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webflux</artifactId>
-  		</dependency>
-        <dependency>
             <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-gateway</artifactId>
-        </dependency>
-        <!--If you need to use grey route,you should add next dependency ,but grey route only can be used with eureka discover-->
-        <dependency>
-            <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+            <artifactId>spring-cloud-dependencies</artifactId>
+            <version>Greenwich.SR1</version>
+            <type>pom</type>
+            <scope>import</scope>
         </dependency>
     </dependencies>
+</dependencyManagement>
+```
+> Gateway Plugin
 
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>org.springframework.cloud</groupId>
-                <artifactId>spring-cloud-dependencies</artifactId>
-                <version>Greenwich.SR1</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
-    ```
-    > Gateway Plugin
-    
-    ```xml
-    <dependency>
-        <groupId>pro.chenggang</groupId>
-        <artifactId>spring-cloud-gateway-plugin</artifactId>
-        <version>${version}</version>
-    </dependency>
-    ```
-    
-    > [Spring-Cloud-Gateway-Plugin Release Notes](https://github.com/chenggangpro/spring-cloud-gateway-plugin/wiki/Release-Notes)
+```xml
+<dependency>
+    <groupId>pro.chenggang</groupId>
+    <artifactId>spring-cloud-gateway-plugin</artifactId>
+    <version>${version}</version>
+</dependency>
+```
+
+> [Spring-Cloud-Gateway-Plugin Release Notes](https://github.com/chenggangpro/spring-cloud-gateway-plugin/wiki/Release-Notes)
   
 ### 2 . Add Enable Annotation To You Application
 
-    ```java
-    @EnableGatewayPlugin
-    public class SpringCloudGatewayPluginApplication {
-    
-        public static void main(String[] args) {
-            SpringApplication.run(SpringCloudGatewayPluginApplication.class, args);
-        }
-    
+```java
+@EnableGatewayPlugin
+public class SpringCloudGatewayPluginApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(SpringCloudGatewayPluginApplication.class, args);
     }
-    ```
 
-    Note: If You User SpringBoot 2.1.0+,You should set `allow-bean-definition-overriding` to `true`
+}
+```
 
-    ```yaml
-    spring:
-      main:
-        allow-bean-definition-overriding: true
-    ```
+Note: If You User SpringBoot 2.1.0+,You should set `allow-bean-definition-overriding` to `true`
+
+```yaml
+spring:
+  main:
+    allow-bean-definition-overriding: true
+```
    
 ### 3 . Choose Plugin Feature To Use
 
-    By default,the `GatewayContext Filter` is always into system
-    
-    ```yaml
-    spring:
-      profiles:
-        active: dev
-      cloud:
-        gateway:
-          plugin:
-            config:
-              log-request: true
-              read-request-data: true # this setting will read all request data
-              read-response-data: true
-              exception-json-handler: true
-            grey:
-              enable: false
-              grey-ribbon-rule: weight_response # assign grey ribbon rule 
-    ```
-    
-    You Can Use GatewayContext To Get Cache JsonBody Or Form Body,Just Use
+By default,the `GatewayContext Filter` is always into system
 
-    ```java
-    GatewayContext gatewayContext = exchange.getAttribute(GatewayContext.CACHE_GATEWAY_CONTEXT);
-    ```
-    
-    The Deference Between `GreyRibbonRule.DEFAULT` And `GreyRibbonRule.WeightResponse`
-    
-    The Default GreyRibbonRule Just Use Round Rule As Base Ribbon Rule
-    The WeightResponse GreyRibbonRule Use WeightResponse Rule As Base Ribbon Rule
-    
+```yaml
+spring:
+  profiles:
+    active: dev
+  cloud:
+    gateway:
+      plugin:
+        config:
+          log-request: true
+          read-request-data: true # this setting will read all request data
+          read-response-data: true
+          exception-json-handler: true
+        grey:
+          enable: false
+          grey-ribbon-rule: weight_response # assign grey ribbon rule 
+```
+
+You Can Use GatewayContext To Get Cache JsonBody Or Form Body,Just Use
+
+```java
+GatewayContext gatewayContext = exchange.getAttribute(GatewayContext.CACHE_GATEWAY_CONTEXT);
+```
+
+The Deference Between `GreyRibbonRule.DEFAULT` And `GreyRibbonRule.WeightResponse`
+
+The Default GreyRibbonRule Just Use Round Rule As Base Ribbon Rule
+The WeightResponse GreyRibbonRule Use WeightResponse Rule As Base Ribbon Rule
+
 ### 4 . Specific Setting
 
 * 1 . Specific Setting To Enable Read Request Data,This is helpful because :  Read all request data will loss a lot of performance.It will reduce the gateway traffic.
