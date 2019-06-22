@@ -4,8 +4,8 @@ Release Notes
 
 |Maven Central|Version|Note|
 |:--:|:-----:|:--------|
-| [x] |2.1.SR1.1.RELEASE|Fix all issues to a stable version|
-| [ ] |2.1.SR2.1.RELEASE|Adapt Spring-Cloud-Gateway[`Greenwich.SR2`],this has not finished|
+| ✅ |2.1.SR1.1.RELEASE|Fix all issues to a stable version|
+| ☑️ |2.1.SR2.1.RELEASE|Adapt Spring-Cloud-Gateway[`Greenwich.SR2`],this has not finished|
 
 
 ### suggestion
