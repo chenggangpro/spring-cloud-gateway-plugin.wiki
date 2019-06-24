@@ -202,7 +202,7 @@ The WeightResponse GreyRibbonRule Use WeightResponse Rule As Base Ribbon Rule
     
     Or You Can Use `@ExceptionHandler` just like below,
     
-    The`@ResponseStatus` is optional,if you don't add `@ResponseStatus`,the default HttpStatus is HttpStatus.BAD_GATEWAY 
+    The`@ResponseStatus` is optional,if you don't add `@ResponseStatus`,the default HttpStatus is HttpStatus.INTERNAL_SERVER_ERROR 
     
     ```java
     @Component
@@ -231,3 +231,36 @@ The WeightResponse GreyRibbonRule Use WeightResponse Rule As Base Ribbon Rule
         }
     }
     ```
+    
+* 3 . How To Use different Hystrix CommandKey For Each Route
+
+    Include Hystrix Dependency
+    
+    ```xml
+    <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-starter-netflix-hystrix</artifactId>
+    </dependency>
+    ```
+    
+    Just Change the `HystrixGatewayFilterFactory` to `RouteHystrixGatewayFilterFactory`
+    
+    The Official reference about is `HystrixGatewayFilterFactory` [HystrixGatewayFilterFactory](https://cloud.spring.io/spring-cloud-gateway/spring-cloud-gateway.html#hystrix)
+    
+    The properties setting just as below
+    
+    ```properties
+    spring.cloud.gateway.default-filters[0].name = RouteHystrix
+    spring.cloud.gateway.default-filters[0].args.name = fallbackcmd
+    spring.cloud.gateway.default-filters[0].args.fallbackUri = forward:/sys/fallback
+    hystrix.command.default.execution.isolation.strategy = SEMAPHORE
+    hystrix.command.default.execution.isolation.thread.timeoutInMilliseconds = 90000
+    hystrix.command.default.execution.isolation.semaphore.maxConcurrentRequests = 10000
+    hystrix.command.default.circuitBreaker.requestVolumeThreshold = 5000
+    hystrix.command.default.circuitBreaker.errorThresholdPercentage = 80
+    ```
+    
+    > You should set `hystrix.command.default` to custom hystrix settings. 
+    > The Command Key is `config.name+":"+ routeId` 
+    
+    
