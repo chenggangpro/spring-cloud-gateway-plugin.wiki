@@ -267,7 +267,9 @@ The WeightResponse GreyRibbonRule Use WeightResponse Rule As Base Ribbon Rule
     
     You Can Use GatewayContext To Get Cache JsonBody Or Form Body,Just Use
     
-    `GatewayContext gatewayContext = exchange.getAttribute(GatewayContext.CACHE_GATEWAY_CONTEXT);`
+    ```java
+    GatewayContext gatewayContext = exchange.getAttribute(GatewayContext.CACHE_GATEWAY_CONTEXT);
+    ```
     
     The `GatewayContext` Contain below fields
 
