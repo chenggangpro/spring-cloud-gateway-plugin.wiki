@@ -263,4 +263,50 @@ The WeightResponse GreyRibbonRule Use WeightResponse Rule As Base Ribbon Rule
     > You should set `hystrix.command.default` to custom hystrix settings. 
     > The Command Key is `config.name+":"+ routeId` 
     
+* 4 . How To Use GatewayContext
+    
+    You Can Use GatewayContext To Get Cache JsonBody Or Form Body,Just Use
+    
+    `GatewayContext gatewayContext = exchange.getAttribute(GatewayContext.CACHE_GATEWAY_CONTEXT);`
+    
+    The `GatewayContext` Contain below fields
+
+    ```java
+    @Getter
+    @Setter
+    @ToString
+    public class GatewayContext {
+    
+        public static final String CACHE_GATEWAY_CONTEXT = "cacheGatewayContext";
+        /**
+         * whether read request data
+         */
+        private Boolean readRequestData = false;
+        /**
+         * whether read response data
+         */
+        private Boolean readResponseData = false;
+        /**
+         * cache json body
+         */
+        private String requestBody;
+        /**
+         * cache Response Body
+         */
+        private Object responseBody;
+        /**
+         * request headers
+         */
+        private HttpHeaders requestHeaders;
+        /**
+         * cache form data
+         */
+        private MultiValueMap<String, String> formData;
+        /**
+         * cache all request data include:form data and query param
+         */
+        private MultiValueMap<String, String> allRequestData = new LinkedMultiValueMap<>(0);
+    }
+    ```
+    
     
