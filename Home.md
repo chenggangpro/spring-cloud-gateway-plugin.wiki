@@ -7,8 +7,9 @@
 * [x] Add Read Json Response Body And Log Response Body
 * [x] Add Global Exception Handler With Json
 * [x] Add Custom Exception Handler
-* [x] Add Grey Route With Ribbon(With Eureka)
+* [x] Add Grey Route With Ribbon And Eureka
 * [x] Each Route Use different Hystrix CommandKey 
+* [x] Support Dynamic Predicate with the existing routes 
 
 
 #### How to use this plugin

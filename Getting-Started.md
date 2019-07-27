@@ -1,5 +1,19 @@
 # Getting Started
 
+- [Include Dependency](#1-.-Include-Dependency)  
+- [Add Enable Annotation To You Application](#2-.-Add-Enable-Annotation-To-You-Application)  
+- [Choose-Plugin-Feature-To-Use](#3-.-Choose-Plugin-Feature-To-Use)  
+- [Specific Setting](#4-.-Specific-Setting)
+    - Enable Read Request Data
+    - The Grey Route
+    - Custom GlobalException Handler With Json
+    - Different Hystrix CommandKey For Each Route
+    - Use GatewayContext
+    - Dynamic Predicate With Existing Routes
+ 
+--------------------- 
+
+
 ### 1 . Include Dependency
     
 > Spring Cloud Gateway [Greenwich.SR1]
@@ -100,7 +114,9 @@ The WeightResponse GreyRibbonRule Use WeightResponse Rule As Base Ribbon Rule
 
 ### 4 . Specific Setting
 
-* 1 . Specific Setting To Enable Read Request Data,This is helpful because :  Read all request data will loss a lot of performance.It will reduce the gateway traffic.
+* 1 . Enable Read Request Data
+
+    > Specific Setting To Enable Read Request Data,This is helpful because :  Read all request data will loss a lot of performance.It will reduce the gateway traffic.
 
     ```yaml
     spring:
@@ -232,7 +248,7 @@ The WeightResponse GreyRibbonRule Use WeightResponse Rule As Base Ribbon Rule
     }
     ```
     
-* 3 . How To Use different Hystrix CommandKey For Each Route
+* 4 . How To Use different Hystrix CommandKey For Each Route
 
     Include Hystrix Dependency
     
@@ -263,7 +279,7 @@ The WeightResponse GreyRibbonRule Use WeightResponse Rule As Base Ribbon Rule
     > You should set `hystrix.command.default` to custom hystrix settings. 
     > The Command Key is `config.name+":"+ routeId` 
     
-* 4 . How To Use GatewayContext
+* 5 . How To Use GatewayContext
     
     You Can Use GatewayContext To Get Cache JsonBody Or Form Body,Just Use
     
@@ -311,4 +327,129 @@ The WeightResponse GreyRibbonRule Use WeightResponse Rule As Base Ribbon Rule
     }
     ```
     
+* 6 . Dynamic Predicate With Existing Routes
+
+    * Define A Component Implements `DynamicRouteProcessor`,this processor process serverWebExchange for dynamic route predicate
     
+    > the `DynamicRouteProcessor` definition
+    
+    ```java
+    /**
+     * Process ServerWebExchange for dynamic route predicate
+     * @author chenggang
+     * @date 2019/07/17
+     */
+    public interface DynamicRouteProcessor<T> {
+    
+        /**
+         * preprocess action
+         * @param exchange ServerWebExchange
+         * @return process Result ,if result is Optional.empty(),then dynamic predicate not working
+         */
+        Optional<PreprocessResult<T>> preprocess(ServerWebExchange exchange);
+    
+        /**
+         * process to unify config for predicate
+         * @param preprocessResult pre process result
+         * @param route current route
+         * @return
+         */
+        Optional<DynamicRouteConfig> processConfig(PreprocessResult<T> preprocessResult, Route route);
+    
+        /**
+         * target predicate bean 's class
+         * @return RoutePredicateFactory Class
+         */
+        Optional<Class< ? extends AbstractRoutePredicateFactory>> targetPredicateBeanClass();
+    }
+    ```
+    
+    > custom dynamic route processor
+    
+    ```java
+    @Component
+    public class CustomDynamicRouteProcessor implements DynamicRouteProcessor {
+    
+        @Override
+        public Optional<PreprocessResult> preprocess(ServerWebExchange exchange) {
+            String route = exchange.getRequest().getHeaders().getFirst("route");
+            if(StringUtils.isBlank(route)){
+                return Optional.of(PreprocessResult.builder().result(false).build());
+            }
+            return Optional.of(PreprocessResult.builder().result(true).resultData(route).build());
+        }
+    
+        @Override
+        public Optional<DynamicRouteConfig> processConfig(PreprocessResult preprocessResult, Route route) {
+            if(!preprocessResult.getResult()){
+                return Optional.empty();
+            }
+            Object resultData = preprocessResult.getResultData();
+            if(!(resultData instanceof String)){
+                return Optional.empty();
+            }
+            String data = (String) resultData;
+            DemoDynamicRoutePredicateFactory.Config config = DemoDynamicRoutePredicateFactory.Config.builder().header(data).route(route).build();
+            return Optional.of(config);
+        }
+    
+        @Override
+        public Optional<Class<? extends AbstractRoutePredicateFactory>> targetPredicateBeanClass() {
+            return Optional.of(DemoDynamicRoutePredicateFactory.class);
+        }
+    }
+
+    ```
+    
+    > Define a `AbstractRoutePredicateFactory` ,the `Config` Class Must Implements `DynamicRouteConfig`
+    
+    ```java
+    @Slf4j
+    @Component
+    public class DemoDynamicRoutePredicateFactory extends AbstractRoutePredicateFactory<DemoDynamicRoutePredicateFactory.Config> {
+    
+        public DemoDynamicRoutePredicateFactory() {
+            super(Config.class);
+        }
+    
+        @Override
+        public Predicate<ServerWebExchange> apply(Config config) {
+            return exchange -> {
+                Route route = config.getRoute();
+                if(Objects.isNull(route.getUri())){
+                    log.debug("Route Uri Is NUll Return False,RouteID:{}",route.getId());
+                    return false;
+                }
+                String routeUriHost = route.getUri().getHost();
+                String headerData = config.getHeader();
+                if(StringUtils.isBlank(routeUriHost) || StringUtils.isBlank(headerData)){
+                    log.debug("Route Uri Host Or HeaderData Is Blank Return False,RouteID:{}",route.getId());
+                    return false;
+                }
+                if(routeUriHost.equalsIgnoreCase(headerData)){
+                    log.debug("Route Uri Host Matched Header Data Return True,RouteID:{}",route.getId());
+                    route.getFilters();
+                    return true;
+                }
+                log.debug("Route Uri Not Matched Return False,RouteID:{}",route.getId());
+                return false;
+            };
+        }
+    
+        @Getter
+        @Setter
+        @Builder
+        @ToString
+        @AllArgsConstructor
+        public static class Config implements DynamicRouteConfig {
+    
+            private Route route;
+            private String header;
+    
+        }
+    }
+    ```
+    
+    This Feature Support dynamic predicate with existing routes,Fox example: You can according the custom header to match the loadbalance route,
+    
+    * More logical detail to see `DynamicRoutePredicateHandlerMapping`
