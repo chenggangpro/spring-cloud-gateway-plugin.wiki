@@ -453,3 +453,54 @@ The WeightResponse GreyRibbonRule Use WeightResponse Rule As Base Ribbon Rule
     This Feature Support dynamic predicate with existing routes,Fox example: You can according the custom header to match the loadbalance route,
     
     * More logical detail to see `DynamicRoutePredicateHandlerMapping`
+    
+* 7 . Add ExtraData Into GatewayContext
+
+    a. Implement `GatewayContextExtraData<T>` With Your Own ExtraData
+    
+    ```java
+    package pro.chenggang.plugin.springcloud.gateway.context;
+    
+    public interface GatewayContextExtraData<T> {
+    
+        /**
+         * get context extra data
+         * @return
+         */
+        T getData();
+    }
+
+    ```
+    
+    b. Implement `ContextExtraDataGenerator<T>`，And Make It As a Spring Bean. This will used in Gatewaycontext Filter
+    
+    ```java
+    package pro.chenggang.plugin.springcloud.gateway.context;
+    
+    public interface ContextExtraDataGenerator<T> {
+    
+        /**
+         * generate context extra data
+         * @param serverWebExchange
+         * @return
+         */
+        GatewayContextExtraData<T> generateContextExtraData(ServerWebExchange serverWebExchange);
+    
+    }
+
+    ```
+    
+    ```java
+    @Bean
+    public ContextExtraDataGenerator contextExtraDataGenerator(){
+        return new CustomeContextExtraDataGenerator();
+    }
+    ```
+    
+    c. Use GatewayContext To Get Your Own ExtraData
+    
+    ```java
+    GatewayContext gatewayContext = exchange.getAttribute(GatewayContext.CACHE_GATEWAY_CONTEXT);
+    Object extraData = gatewayContext.getGatewayContextExtraData().getData();
+    ```
+    
